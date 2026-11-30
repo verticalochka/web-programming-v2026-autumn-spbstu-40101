@@ -1,9 +1,3 @@
-const TOTAL_RANGES = {
-  UNDER_1000: 'до 1000',
-  FROM_1001_TO_5000: '1001 - 5000',
-  OVER_5000: 'более 5000',
-};
-
 /**
  * Класс заказа.
  */
@@ -103,33 +97,22 @@ export function getUniqueItems(orders) {
 }
 
 /**
- * Группирует заказы по диапазонам общей суммы.
+ * Группирует заказы по точной общей сумме.
  * @param {Order[]} orders
  * @returns {Record<string, Order[]>}
  */
-export function groupOrdersByTotalRange(orders) {
-  const grouped = {
-    [TOTAL_RANGES.UNDER_1000]: [],
-    [TOTAL_RANGES.FROM_1001_TO_5000]: [],
-    [TOTAL_RANGES.OVER_5000]: [],
-  };
-
-  for (const order of orders) {
+export function groupOrdersByTotal(orders) {
+  return orders.reduce((grouped, order) => {
     const total =
       typeof order.getTotal === 'function'
         ? order.getTotal()
         : order.items.reduce((sum, item) => sum + Number(item.price), 0);
-
-    if (total <= 1000) {
-      grouped[TOTAL_RANGES.UNDER_1000].push(order);
-    } else if (total <= 5000) {
-      grouped[TOTAL_RANGES.FROM_1001_TO_5000].push(order);
-    } else {
-      grouped[TOTAL_RANGES.OVER_5000].push(order);
+    if (!grouped[total]) {
+      grouped[total] = [];
     }
-  }
-
-  return grouped;
+    grouped[total].push(order);
+    return grouped;
+  }, {});
 }
 
 /**
@@ -138,7 +121,7 @@ export function groupOrdersByTotalRange(orders) {
  * @param {string} itemName
  * @returns {Order[]}
  */
-export function getOrdersByItem(orders, itemName) {
+export function findOrdersByItem(orders, itemName) {
   const target = String(itemName ?? '')
     .trim()
     .toLowerCase();
@@ -157,7 +140,7 @@ export function getOrdersByItem(orders, itemName) {
  * @param {string} status
  * @returns {Order[]}
  */
-export function getOrdersByStatus(orders, status) {
+export function findOrdersByStatus(orders, status) {
   return orders.filter((order) => order.status === status);
 }
 
@@ -166,8 +149,8 @@ if (typeof window !== 'undefined') {
     Order,
     groupOrdersByStatus,
     getUniqueItems,
-    groupOrdersByTotalRange,
-    getOrdersByItem,
-    getOrdersByStatus,
+    groupOrdersByTotal,
+    findOrdersByItem,
+    findOrdersByStatus,
   });
 }

@@ -2,9 +2,9 @@ import {
   Order,
   groupOrdersByStatus,
   getUniqueItems,
-  groupOrdersByTotalRange,
-  getOrdersByItem,
-  getOrdersByStatus,
+  groupOrdersByTotal,
+  findOrdersByItem,
+  findOrdersByStatus,
 } from './model.js';
 
 const STORAGE_KEY = 'orders_lab4';
@@ -177,10 +177,10 @@ function initApp() {
   });
   const orderStatusInput = createEl('input', {
     id: 'order-status-input',
+    name: 'status',
     type: 'text',
     value: 'Новый',
-    readOnly: true,
-    disabled: true,
+    required: true,
   });
 
   const orderForm = createEl(
@@ -192,13 +192,14 @@ function initApp() {
       onsubmit: async (event) => {
         event.preventDefault();
         const orderId = Number(orderIdInput.value);
+        const status = orderStatusInput.value.trim();
         if (!Number.isInteger(orderId) || orderId <= 0) {
           return;
         }
 
         setNotice('Создание заказа...');
         await delayAction(() => {
-          orders.push(new Order(orderId, [], 'Новый'));
+          orders.push(new Order(orderId, [], status));
           saveOrders(orders);
         });
         setNotice('');
@@ -404,9 +405,9 @@ function initApp() {
   function renderAnalytics() {
     const byStatus = groupOrdersByStatus(orders);
     const uniqueItems = getUniqueItems(orders);
-    const byTotalRange = groupOrdersByTotalRange(orders);
-    const byItem = getOrdersByItem(orders, filterItemQuery);
-    const filteredByStatus = getOrdersByStatus(orders, filterStatusValue);
+    const byTotal = groupOrdersByTotal(orders);
+    const byItem = findOrdersByItem(orders, filterItemQuery);
+    const filteredByStatus = findOrdersByStatus(orders, filterStatusValue);
 
     const itemFilterInput = createEl('input', {
       type: 'text',
@@ -414,7 +415,7 @@ function initApp() {
       placeholder: 'Введите название товара',
       oninput: (event) => {
         filterItemQuery = event.target.value;
-        const result = getOrdersByItem(orders, filterItemQuery);
+        const result = findOrdersByItem(orders, filterItemQuery);
         itemResultPre.textContent = JSON.stringify(
           result.map((order) => ({
             orderId: order.orderId,
@@ -444,7 +445,7 @@ function initApp() {
       {
         onchange: (event) => {
           filterStatusValue = event.target.value;
-          const result = getOrdersByStatus(orders, filterStatusValue);
+          const result = findOrdersByStatus(orders, filterStatusValue);
           statusResultPre.textContent = JSON.stringify(
             result.map((order) => ({
               orderId: order.orderId,
@@ -487,18 +488,16 @@ function initApp() {
         createEl('pre', {}, [JSON.stringify(uniqueItems, null, 2)]),
       ]),
       createEl('div', {className: 'analytics-card'}, [
-        createEl('h3', {}, [
-          '3. Группировка по сумме (groupOrdersByTotalRange)',
-        ]),
-        createEl('pre', {}, [formatGroupedOrders(byTotalRange)]),
+        createEl('h3', {}, ['3. Группировка по сумме (groupOrdersByTotal)']),
+        createEl('pre', {}, [formatGroupedOrders(byTotal)]),
       ]),
       createEl('div', {className: 'analytics-card'}, [
-        createEl('h3', {}, ['4. Заказы по товару (getOrdersByItem)']),
+        createEl('h3', {}, ['4. Заказы по товару (findOrdersByItem)']),
         itemFilterInput,
         itemResultPre,
       ]),
       createEl('div', {className: 'analytics-card'}, [
-        createEl('h3', {}, ['5. Заказы по статусу (getOrdersByStatus)']),
+        createEl('h3', {}, ['5. Заказы по статусу (findOrdersByStatus)']),
         statusFilterSelect,
         statusResultPre,
       ]),
@@ -512,7 +511,9 @@ function initApp() {
 
   function render() {
     orderIdInput.value = String(getNextOrderId(orders));
-    orderStatusInput.value = 'Новый';
+    if (!orderStatusInput.value) {
+      orderStatusInput.value = 'Новый';
+    }
 
     if (orders.length > 0) {
       ordersContainer.replaceChildren(...orders.map(renderOrderCard));
@@ -540,9 +541,9 @@ export {
   Order,
   groupOrdersByStatus,
   getUniqueItems,
-  groupOrdersByTotalRange,
-  getOrdersByItem,
-  getOrdersByStatus,
+  groupOrdersByTotal,
+  findOrdersByItem,
+  findOrdersByStatus,
   delayAction,
   STORAGE_KEY,
   ORDER_STATUSES,

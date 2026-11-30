@@ -36,11 +36,10 @@
 - `groupOrdersByStatus(orders)` — группирует заказы по полю `status`;
 - `getUniqueItems(orders)` — возвращает массив уникальных названий товаров среди
   всех заказов;
-- `groupOrdersByTotalRange(orders)` — группирует заказы по диапазонам суммы:
-  `"до 1000"`, `"1001 - 5000"`, `"более 5000"`;
-- `getOrdersByItem(orders, itemName)` — возвращает заказы, содержащие указанный
+- `groupOrdersByTotal(orders)` — группирует заказы по общей сумме;
+- `findOrdersByItem(orders, itemName)` — возвращает заказы, содержащие указанный
   товар;
-- `getOrdersByStatus(orders, status)` — возвращает заказы с указанным статусом.
+- `findOrdersByStatus(orders, status)` — возвращает заказы с указанным статусом.
 
 Результаты работы всех пяти функций отображаются в блоке аналитики на странице.
 
