@@ -36,20 +36,20 @@ function delayAction(callback, ms = 300) {
  */
 function getDefaultOrders() {
   return [
-    new Order(1, [{ name: 'Мышь беспроводная', price: 850 }], 'Новый'),
+    new Order(1, [{name: 'Мышь беспроводная', price: 850}], 'Новый'),
     new Order(
       2,
       [
-        { name: 'Клавиатура механическая', price: 3200 },
-        { name: 'Коврик для мыши', price: 600 },
+        {name: 'Клавиатура механическая', price: 3200},
+        {name: 'Коврик для мыши', price: 600},
       ],
       'В обработке',
     ),
     new Order(
       3,
       [
-        { name: 'Монитор 27"', price: 18500 },
-        { name: 'Мышь беспроводная', price: 850 },
+        {name: 'Монитор 27"', price: 18500},
+        {name: 'Мышь беспроводная', price: 850},
       ],
       'Выполнен',
     ),
@@ -158,7 +158,7 @@ function initApp() {
   const mountTarget = document.getElementById('app') || document.body;
   let root = document.getElementById('orders-app-root');
   if (!root) {
-    root = createEl('div', { id: 'orders-app-root', className: 'orders-app' });
+    root = createEl('div', {id: 'orders-app-root', className: 'orders-app'});
     mountTarget.append(root);
   }
 
@@ -167,12 +167,13 @@ function initApp() {
   let filterStatusValue = 'Новый';
   let statusNotice = '';
 
-  const appStateNotice = createEl('div', { className: 'status-bar' });
+  const appStateNotice = createEl('div', {className: 'status-bar'});
   const orderIdInput = createEl('input', {
     id: 'order-id-input',
+    name: 'orderId',
     type: 'number',
-    readOnly: true,
-    disabled: true,
+    min: '1',
+    required: true,
   });
   const orderStatusInput = createEl('input', {
     id: 'order-status-input',
@@ -187,13 +188,17 @@ function initApp() {
     {
       id: 'order-form',
       className: 'form-row',
+      dataset: {testid: 'entity-form'},
       onsubmit: async (event) => {
         event.preventDefault();
+        const orderId = Number(orderIdInput.value);
+        if (!Number.isInteger(orderId) || orderId <= 0) {
+          return;
+        }
+
         setNotice('Создание заказа...');
         await delayAction(() => {
-          const nextId = getNextOrderId(orders);
-          const newOrder = new Order(nextId, [], 'Новый');
-          orders.push(newOrder);
+          orders.push(new Order(orderId, [], 'Новый'));
           saveOrders(orders);
         });
         setNotice('');
@@ -201,19 +206,19 @@ function initApp() {
       },
     },
     [
-      createEl('div', { className: 'field' }, [
-        createEl('label', { htmlFor: 'order-id-input' }, ['ID заказа']),
+      createEl('div', {className: 'field'}, [
+        createEl('label', {htmlFor: 'order-id-input'}, ['ID заказа']),
         orderIdInput,
       ]),
-      createEl('div', { className: 'field' }, [
-        createEl('label', { htmlFor: 'order-status-input' }, ['Статус']),
+      createEl('div', {className: 'field'}, [
+        createEl('label', {htmlFor: 'order-status-input'}, ['Статус']),
         orderStatusInput,
       ]),
-      createEl('button', { type: 'submit' }, ['Добавить заказ']),
+      createEl('button', {type: 'submit'}, ['Добавить заказ']),
     ],
   );
 
-  const formSection = createEl('section', { className: 'panel' }, [
+  const formSection = createEl('section', {className: 'panel'}, [
     createEl('h1', {}, ['Управление заказами (Вариант 29)']),
     orderForm,
     appStateNotice,
@@ -222,6 +227,7 @@ function initApp() {
   const ordersContainer = createEl('section', {
     id: 'orders-list',
     className: 'orders-grid',
+    dataset: {testid: 'entity-list'},
   });
 
   const analyticsContainer = createEl('section', {
@@ -254,11 +260,9 @@ function initApp() {
         },
       },
       ORDER_STATUSES.map((status) =>
-        createEl(
-          'option',
-          { value: status, selected: status === order.status },
-          [status],
-        ),
+        createEl('option', {value: status, selected: status === order.status}, [
+          status,
+        ]),
       ),
     );
 
@@ -266,9 +270,9 @@ function initApp() {
       order.items.length > 0
         ? createEl(
             'ul',
-            { className: 'items-list' },
+            {className: 'items-list'},
             order.items.map((item) =>
-              createEl('li', { className: 'item-row' }, [
+              createEl('li', {className: 'item-row'}, [
                 createEl('span', {}, [`${item.name} — ${item.price} ₽`]),
                 createEl(
                   'button',
@@ -290,9 +294,11 @@ function initApp() {
               ]),
             ),
           )
-        : createEl('p', { style: 'margin: 0; color: #6b7280; font-size: 14px;' }, [
-            'Товары не добавлены',
-          ]);
+        : createEl(
+            'p',
+            {style: 'margin: 0; color: #6b7280; font-size: 14px;'},
+            ['Товары не добавлены'],
+          );
 
     const nameInput = createEl('input', {
       type: 'text',
@@ -323,14 +329,18 @@ function initApp() {
 
           setNotice(`Добавление товара в заказ #${order.orderId}...`);
           await delayAction(() => {
-            order.addItem({ name, price });
+            order.addItem({name, price});
             saveOrders(orders);
           });
           setNotice('');
           render();
         },
       },
-      [nameInput, priceInput, createEl('button', { type: 'submit' }, ['Добавить товар'])],
+      [
+        nameInput,
+        priceInput,
+        createEl('button', {type: 'submit'}, ['Добавить товар']),
+      ],
     );
 
     const deleteOrderBtn = createEl(
@@ -338,6 +348,7 @@ function initApp() {
       {
         type: 'button',
         className: 'btn-danger',
+        dataset: {testid: 'delete-entity'},
         onclick: async () => {
           setNotice(`Удаление заказа #${order.orderId}...`);
           await delayAction(() => {
@@ -351,27 +362,31 @@ function initApp() {
       ['Удалить заказ'],
     );
 
-    return createEl('article', { className: 'order-card' }, [
-      createEl('div', { className: 'order-header' }, [
-        createEl('strong', {}, [`Заказ #${order.orderId}`]),
-        createEl('span', { className: 'order-status-badge' }, [order.status]),
-      ]),
-      createEl('div', { className: 'field' }, [
-        createEl('label', {}, ['Сменить статус:']),
-        statusSelect,
-      ]),
-      createEl('div', {}, [
-        createEl('div', { style: 'font-weight: 600; margin-bottom: 6px;' }, [
-          'Товары:',
+    return createEl(
+      'article',
+      {className: 'order-card', dataset: {testid: 'entity-card'}},
+      [
+        createEl('div', {className: 'order-header'}, [
+          createEl('strong', {}, [`Заказ #${order.orderId}`]),
+          createEl('span', {className: 'order-status-badge'}, [order.status]),
         ]),
-        itemsList,
-      ]),
-      createEl('div', { className: 'order-total' }, [
-        `Общая сумма: ${order.getTotal()} ₽`,
-      ]),
-      addItemForm,
-      deleteOrderBtn,
-    ]);
+        createEl('div', {className: 'field'}, [
+          createEl('label', {}, ['Сменить статус:']),
+          statusSelect,
+        ]),
+        createEl('div', {}, [
+          createEl('div', {style: 'font-weight: 600; margin-bottom: 6px;'}, [
+            'Товары:',
+          ]),
+          itemsList,
+        ]),
+        createEl('div', {className: 'order-total'}, [
+          `Общая сумма: ${order.getTotal()} ₽`,
+        ]),
+        addItemForm,
+        deleteOrderBtn,
+      ],
+    );
   }
 
   function formatGroupedOrders(grouped) {
@@ -393,13 +408,6 @@ function initApp() {
     const byItem = getOrdersByItem(orders, filterItemQuery);
     const filteredByStatus = getOrdersByStatus(orders, filterStatusValue);
 
-    console.log('=== Аналитика заказов (Вариант 29) ===');
-    console.log('1. groupOrdersByStatus:', byStatus);
-    console.log('2. getUniqueItems:', uniqueItems);
-    console.log('3. groupOrdersByTotalRange:', byTotalRange);
-    console.log(`4. getOrdersByItem("${filterItemQuery}"):`, byItem);
-    console.log(`5. getOrdersByStatus("${filterStatusValue}"):`, filteredByStatus);
-
     const itemFilterInput = createEl('input', {
       type: 'text',
       value: filterItemQuery,
@@ -416,7 +424,6 @@ function initApp() {
           null,
           2,
         );
-        console.log(`4. getOrdersByItem("${filterItemQuery}"):`, result);
       },
     });
 
@@ -447,16 +454,12 @@ function initApp() {
             null,
             2,
           );
-          console.log(
-            `5. getOrdersByStatus("${filterStatusValue}"):`,
-            result,
-          );
         },
       },
       ORDER_STATUSES.map((status) =>
         createEl(
           'option',
-          { value: status, selected: status === filterStatusValue },
+          {value: status, selected: status === filterStatusValue},
           [status],
         ),
       ),
@@ -474,25 +477,27 @@ function initApp() {
       ),
     ]);
 
-    const grid = createEl('div', { className: 'analytics-grid' }, [
-      createEl('div', { className: 'analytics-card' }, [
+    const grid = createEl('div', {className: 'analytics-grid'}, [
+      createEl('div', {className: 'analytics-card'}, [
         createEl('h3', {}, ['1. Группировка по статусу (groupOrdersByStatus)']),
         createEl('pre', {}, [formatGroupedOrders(byStatus)]),
       ]),
-      createEl('div', { className: 'analytics-card' }, [
+      createEl('div', {className: 'analytics-card'}, [
         createEl('h3', {}, ['2. Уникальные товары (getUniqueItems)']),
         createEl('pre', {}, [JSON.stringify(uniqueItems, null, 2)]),
       ]),
-      createEl('div', { className: 'analytics-card' }, [
-        createEl('h3', {}, ['3. Группировка по сумме (groupOrdersByTotalRange)']),
+      createEl('div', {className: 'analytics-card'}, [
+        createEl('h3', {}, [
+          '3. Группировка по сумме (groupOrdersByTotalRange)',
+        ]),
         createEl('pre', {}, [formatGroupedOrders(byTotalRange)]),
       ]),
-      createEl('div', { className: 'analytics-card' }, [
+      createEl('div', {className: 'analytics-card'}, [
         createEl('h3', {}, ['4. Заказы по товару (getOrdersByItem)']),
         itemFilterInput,
         itemResultPre,
       ]),
-      createEl('div', { className: 'analytics-card' }, [
+      createEl('div', {className: 'analytics-card'}, [
         createEl('h3', {}, ['5. Заказы по статусу (getOrdersByStatus)']),
         statusFilterSelect,
         statusResultPre,
@@ -513,7 +518,7 @@ function initApp() {
       ordersContainer.replaceChildren(...orders.map(renderOrderCard));
     } else {
       ordersContainer.replaceChildren(
-        createEl('p', { className: 'panel' }, ['Список заказов пуст']),
+        createEl('p', {className: 'panel'}, ['Список заказов пуст']),
       );
     }
 
@@ -531,19 +536,17 @@ if (typeof document !== 'undefined') {
   }
 }
 
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = {
-    Order,
-    groupOrdersByStatus,
-    getUniqueItems,
-    groupOrdersByTotalRange,
-    getOrdersByItem,
-    getOrdersByStatus,
-    delayAction,
-    STORAGE_KEY,
-    ORDER_STATUSES,
-    getDefaultOrders,
-    loadOrders,
-    saveOrders,
-  };
-}
+export {
+  Order,
+  groupOrdersByStatus,
+  getUniqueItems,
+  groupOrdersByTotalRange,
+  getOrdersByItem,
+  getOrdersByStatus,
+  delayAction,
+  STORAGE_KEY,
+  ORDER_STATUSES,
+  getDefaultOrders,
+  loadOrders,
+  saveOrders,
+};

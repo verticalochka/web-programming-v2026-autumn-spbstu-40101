@@ -48,7 +48,7 @@ export class Order {
       throw new RangeError('Цена товара должна быть неотрицательным числом');
     }
 
-    this.items.push({ name, price });
+    this.items.push({name, price});
   }
 
   /**
@@ -139,7 +139,9 @@ export function groupOrdersByTotalRange(orders) {
  * @returns {Order[]}
  */
 export function getOrdersByItem(orders, itemName) {
-  const target = String(itemName ?? '').trim().toLowerCase();
+  const target = String(itemName ?? '')
+    .trim()
+    .toLowerCase();
   if (!target) {
     return [];
   }
