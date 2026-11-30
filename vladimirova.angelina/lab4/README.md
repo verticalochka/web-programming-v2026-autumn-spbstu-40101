@@ -6,9 +6,10 @@
 
 ## Структура файлов
 
-- `index.html` — страница с подключёнными `styles.css`, контейнером `<div id="app"></div>` и скриптом `app.js`.
+- `index.html` — страница с подключёнными `styles.css`, контейнером `<div id="app"></div>` и скриптом `main.js`, который импортирует модель из `model.js`.
 - `styles.css` — стили оформления формы, карточек заказов и блока аналитики.
-- `app.js` — класс `Order`, функции обработки заказов, работа с `localStorage`, асинхронная обёртка и рендеринг DOM.
+- `model.js` — класс `Order` и функции аналитики заказов.
+- `main.js` — работа с `localStorage`, асинхронная обёртка и рендеринг DOM.
 
 ## Реализация
 
@@ -39,16 +40,4 @@
 
 ## Запуск
 
-Откройте `lab4/index.html` напрямую в браузере или используйте модуль в Node.js:
-
-```js
-const {
-  Order,
-  groupOrdersByStatus,
-  getUniqueItems,
-  groupOrdersByTotalRange,
-  getOrdersByItem,
-  getOrdersByStatus,
-  delayAction,
-} = require('./app.js');
-```
+Откройте `lab4/index.html` в браузере. Скрипт `main.js` загружает `model.js` как ES-модуль.
